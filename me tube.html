@@ -1,0 +1,821 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Metube</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,
+  <svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'>
+  <defs>
+  <linearGradient id='grad' x1='0%' y1='0%' x2='100%' y2='100%'>
+  <stop offset='0%' stop-color='%237c3aed'/>
+  <stop offset='100%' stop-color='%23436dff'/>
+  </linearGradient>
+  </defs>
+  <rect width='100%' height='100%' rx='48' fill='url(%23grad)'/>
+  <text x='50%' y='58%' font-size='120' text-anchor='middle' fill='white' font-family='Inter'>Mē</text>
+  </svg>">
+</head>
+<body>
+<main class="wrap" role="main" aria-labelledby="main-title">
+
+  <section class="controls" aria-labelledby="controls-title">
+    <header>
+      <div style="display: flex; gap: 12px; align-items: center; flex: 1;">
+        <div class="logo" aria-hidden="true">Mē</div>
+        <div>
+          <h1 id="main-title">Metube</h1>
+          <p class="lead">Niente distrazioni, solo i tuoi video.</p>
+        </div>
+      </div>
+      <button id="themeToggle" class="btn ghost icon-btn" title="Cambia tema">🌓</button>
+    </header>
+
+    <label for="youtubeUrl" class="sr-only">Link YouTube</label>
+    <div class="input-row" role="group" aria-label="Controlli video">
+      <input id="youtubeUrl" type="text" inputmode="url" placeholder="Incolla link o premi '/'...">
+      <button id="pasteBtn" class="btn ghost" title="Incolla dagli appunti">Incolla</button>
+      <button id="loadVideo" class="btn primary" title="Carica il video">Carica</button>
+    </div>
+
+    <div class="small-controls">
+      <button id="clearBtn" class="btn ghost" title="Pulisci input">Cancella</button>
+      <button id="openBtn" class="btn ghost" title="Apri su YouTube">Apri su YT</button>
+      <button id="cinemaBtn" class="btn ghost" title="Modalità Cinema">Modalità Cinema</button>
+      <button id="pipBtn" class="btn ghost" title="Mini Player">Mini Player</button>
+      <button id="autoplayBtn" class="btn ghost" title="Attiva/disattiva autoplay">Autoplay: <strong id="autoplayState" style="color: var(--accent);">ON</strong></button>
+    </div>
+    
+    <div class="history-container">
+      <div class="history-header">
+        <div class="muted" style="font-size: 0.85rem;">Ultimi video riprodotti:</div>
+        <button id="clearHistoryBtn" class="btn ghost small-btn" title="Cancella tutta la cronologia" style="display: none;">Svuota</button>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+    </div>
+
+    <div class="welcome">
+      Benvenuto su <strong>Metube</strong>! Usa i controlli sotto il player per scorrere i brani delle playlist e dei Mix musicali.
+    </div>
+  </section>
+
+  <section class="preview" aria-live="polite" aria-atomic="true">
+    <div class="muted-bar">
+      <div class="muted">Anteprima video</div>
+      <div class="muted badge-status">Stato: <span id="statusText">Pronto</span></div>
+    </div>
+
+    <article class="player-card" aria-labelledby="playerTitle" role="region">
+      <h2 id="playerTitle" class="sr-only">Player video</h2>
+      
+      <div class="video-frame shine" role="figure" aria-label="Contenitore del video">
+        <div id="videoContainer"></div>
+        
+        <div id="skeletonLoader" class="skeleton-frame" aria-hidden="true" style="display: none;"></div>
+
+        <div id="fallback" class="fallback">
+          <p id="fallbackMessage">Il video non può essere riprodotto qui.</p>
+          <a id="fallbackLink" class="btn primary" href="#" target="_blank" rel="noopener noreferrer">Apri su YouTube</a>
+        </div>
+      </div>
+
+      <div id="playlistControls" class="playlist-controls" style="display: none;">
+        <button id="prevVidBtn" class="btn ghost" title="Video precedente">⏮️ Precedente</button>
+        <button id="nextVidBtn" class="btn ghost" title="Video successivo">Successivo ⏭️</button>
+      </div>
+
+      <figcaption>
+        <div class="caption-left">
+          <strong id="videoTitle" style="font-size: 1.1rem; display: block;">Nessun video caricato</strong>
+          <div id="skeletonTextTitle" class="skeleton-text" style="display: none; width: 80%; height: 24px; margin-bottom: 8px;"></div>
+          
+          <div id="videoDesc" class="muted" style="margin-top: 4px;">Inserisci un link per iniziare.</div>
+          <div id="skeletonTextDesc" class="skeleton-text" style="display: none; width: 50%; height: 16px; margin-top: 4px;"></div>
+        </div>
+      </figcaption>
+    </article>
+
+    <div class="footer">
+      <div></div>
+      <div class="muted">Costruito con ❤️ — Peppe</div>
+    </div>
+  </section>
+
+</main>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script src="script.js"></script>
+</body>
+</html>
+<style>:root {
+  /* Dark Theme (Default) */
+  --bg1: #0f172a;
+  --bg2: #0b2545;
+  --panel-bg: rgba(0, 0, 0, 0.2);
+  --panel-border: rgba(255, 255, 255, 0.03);
+  --input-bg: rgba(0, 0, 0, 0.4);
+  --accent: #5eead4;
+  --accent-hover: #2dd4bf;
+  --text: #e6eef8;
+  --muted: #94a3b8;
+  --skeleton-base: #1e293b;
+  --skeleton-glow: #334155;
+  --radius: 14px;
+  --maxwidth: 1000px;
+  --cinema-maxwidth: 1300px;
+}
+
+[data-theme="light"] {
+  /* Light Theme */
+  --bg1: #f8fafc;
+  --bg2: #e2e8f0;
+  --panel-bg: rgba(255, 255, 255, 0.6);
+  --panel-border: rgba(0, 0, 0, 0.1);
+  --input-bg: rgba(255, 255, 255, 0.8);
+  --accent: #0ea5e9;
+  --accent-hover: #0284c7;
+  --text: #0f172a;
+  --muted: #64748b;
+  --skeleton-base: #cbd5e1;
+  --skeleton-glow: #e2e8f0;
+}
+
+/* Reset & Scrollbar */
+* { box-sizing: border-box; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 4px; }
+
+html, body { min-height: 100%; margin: 0; font-family: 'Inter', sans-serif; color: var(--text); transition: background 0.4s ease, color 0.4s ease; }
+body {
+  background: radial-gradient(1200px 600px at 10% 10%, rgba(88,53,255,0.15), transparent 8%),
+              radial-gradient(900px 400px at 90% 90%, rgba(37,197,245,0.1), transparent 10%),
+              linear-gradient(180deg, var(--bg1), var(--bg2));
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+  overflow-y: auto;
+}
+
+/* Gestione scorrimento se il cinema o il mobile allungano la pagina */
+body:has(.cinema-active) { align-items: flex-start; }
+
+/* WRAP (Layout Desktop Base) */
+.wrap {
+  width: 100%; max-width: var(--maxwidth);
+  background: var(--panel-bg);
+  border-radius: 20px; padding: 26px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  backdrop-filter: blur(16px) saturate(120%);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--panel-border);
+  display: grid; grid-template-columns: 420px 1fr; gap: 24px;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* MODALITÀ CINEMA (Desktop) */
+.wrap.cinema-active {
+  max-width: var(--cinema-maxwidth);
+  display: flex; flex-direction: column; align-items: center;
+  margin-top: 40px; margin-bottom: 40px; gap: 24px;
+  border: none; background: transparent; box-shadow: none; backdrop-filter: none;
+}
+.preview.cinema-active {
+  order: -1; width: 100%; max-width: 1000px; margin: 0 auto;
+  background: var(--panel-bg); border: 1px solid var(--panel-border);
+  border-radius: 20px; padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.wrap.cinema-active .controls {
+  width: 100%; max-width: 1000px; margin: 0 auto;
+  background: var(--panel-bg); border: 1px solid var(--panel-border);
+}
+
+/* ============================================================
+   OTTIMIZZAZIONE ANDROID & DISPOSITIVI MOBILE (Sotto i 900px)
+   ============================================================ */
+@media (max-width: 900px) {
+  body { padding: 12px; align-items: flex-start; }
+  
+  .wrap {
+    display: flex; flex-direction: column;
+    padding: 14px; gap: 16px; border-radius: 16px;
+    background: var(--panel-bg); box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--panel-border);
+  }
+
+  /* In modalità mobile o cinema-active sul telefono, il video va SEMPRE in alto */
+  .preview, .preview.cinema-active {
+    order: -1; /* Forza il player sopra i controlli */
+    padding: 12px; min-height: auto; gap: 12px;
+    background: transparent; border: none; box-shadow: none;
+  }
+
+  .controls, .wrap.cinema-active .controls {
+    padding: 16px; gap: 14px; border-radius: 12px; width: 100%; max-width: 100%;
+  }
+
+  /* Rende gli input e pulsanti più grandi e comodi per il touch */
+  input[type="text"] { padding: 14px; font-size: 1rem; border-radius: 10px; }
+  .btn { padding: 12px 14px; font-size: 0.95rem; min-height: 44px; } /* 44px è lo standard touch Android */
+  
+  .input-row { flex-direction: column; gap: 8px; }
+  .input-row .btn { width: 100%; }
+
+  .small-controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  /* Il pulsante autoplay prende l'intera riga sotto */
+  #autoplayBtn { grid-column: span 2; }
+
+  /* Nasconde modalità cinema e PiP su mobile se non supportati nativamente dal browser */
+  #cinemaBtn, #pipBtn { font-size: 0.85rem; }
+
+  .logo { width: 44px; height: 44px; font-size: 18px; border-radius: 10px; }
+  h1 { font-size: 1.5rem; }
+  
+  .history-list li { padding: 10px; }
+  .delete-history-btn { width: 32px; height: 32px; }
+}
+
+/* LOGO & HEADER */
+header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+h1 { margin: 0; font-size: 1.8rem; font-weight: 700; }
+.lead { margin: 4px 0 0 0; color: var(--muted); font-size: 0.9rem; }
+
+.logo {
+  width: 56px; height: 56px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 22px;
+  background: linear-gradient(135deg, #7c3aed, #06b6d4);
+  color: white; box-shadow: 0 6px 20px rgba(7,11,26,0.3);
+}
+
+.controls { padding: 20px; border-radius: 16px; background: var(--panel-bg); border: 1px solid var(--panel-border); display: flex; flex-direction: column; gap: 16px; }
+.input-row { display: flex; gap: 10px; align-items: stretch; }
+input[type="text"] {
+  flex: 1; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--panel-border); 
+  background: var(--input-bg); color: var(--text); font-family: 'Inter', sans-serif;
+  transition: all 0.3s ease;
+}
+input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(94,234,212,0.15); }
+
+.btn.primary { background: var(--accent); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+[data-theme="light"] .btn.primary { color: #fff; }
+[data-theme="dark"] .btn.primary { color: #022c22; text-shadow: none; }
+
+.btn.primary:hover { background: var(--accent-hover); transform: translateY(-2px); }
+.btn.primary:active { transform: translateY(0); }
+
+.btn.ghost { background: var(--panel-bg); border: 1px solid var(--panel-border); color: var(--text); }
+.btn.ghost:hover { background: var(--input-bg); transform: translateY(-2px); }
+.btn.ghost:active { transform: translateY(0); }
+.icon-btn { font-size: 1.2rem; padding: 10px; border-radius: 50%; width: 44px; height: 44px; }
+.small-btn { padding: 4px 10px; font-size: 0.75rem; border-radius: 6px; }
+
+.small-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.welcome { font-size: 0.85rem; color: var(--muted); line-height: 1.5; padding: 12px; background: var(--panel-bg); border-radius: 10px; margin-top: auto; }
+
+.history-container { margin-top: 10px; }
+.history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.history-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.history-list li { 
+  font-size: 0.85rem; padding: 6px 8px 6px 12px; background: var(--panel-bg); 
+  border-radius: 8px; display: flex; justify-content: space-between; align-items: center;
+  border: 1px solid transparent; transition: all 0.2s ease;
+}
+.history-list li:hover { border-color: var(--accent); }
+.history-item-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; padding-right: 10px; }
+.history-item-text:hover { color: var(--accent); }
+.delete-history-btn {
+  background: transparent; border: none; color: var(--muted); cursor: pointer;
+  font-size: 1.2rem; line-height: 1; padding: 0 4px; border-radius: 4px; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; transition: all 0.2s ease;
+}
+.delete-history-btn:hover { color: #ff4d4d; background: rgba(255, 77, 77, 0.15); }
+
+.preview { padding: 20px; border-radius: 16px; background: var(--panel-bg); border: 1px solid var(--panel-border); display: flex; flex-direction: column; gap: 16px; min-height: 350px; position: relative; transition: all 0.4s ease; }
+.muted-bar { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; }
+.badge-status { background: var(--panel-bg); padding: 4px 10px; border-radius: 20px; border: 1px solid var(--panel-border); }
+
+.video-frame { width: 100%; position: relative; background: #000; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); transition: all 0.4s ease; }
+.video-frame::before { content: ""; display: block; padding-top: 56.25%; }
+.video-frame iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+.fallback { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: none; text-align: center; width: 80%; }
+
+.preview.mini-player-active .video-frame {
+  position: fixed; bottom: 20px; right: 20px; width: 320px; z-index: 9999;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.8); border: 2px solid var(--accent);
+  border-radius: 16px; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+.skeleton-frame { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-glow) 50%, var(--skeleton-base) 75%); background-size: 200% 100%; animation: loading 1.5s infinite; }
+.skeleton-text { background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-glow) 50%, var(--skeleton-base) 75%); background-size: 200% 100%; animation: loading 1.5s infinite; border-radius: 4px; }
+@keyframes loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+.muted { color: var(--muted); }
+.caption-left { max-width: 100%; padding-top: 8px; }
+.footer { display: flex; justify-content: space-between; font-size: 0.8rem; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--panel-border); }
+.sr-only { position: absolute!important; width: 1px;height: 1px;padding: 0;margin: -1px;overflow: hidden;clip: rect(0,0,0,0);white-space: nowrap;border: 0; }
+
+.playlist-controls {
+  display: flex; gap: 12px; justify-content: center; margin-top: 12px; padding: 8px;
+  background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 10px;
+}
+.playlist-controls .btn { flex: 1; max-width: 200px; }
+</style><script>// --- ELEMENTI DEL DOM ---
+const urlInput = document.getElementById('youtubeUrl');
+const loadBtn = document.getElementById('loadVideo');
+const clearBtn = document.getElementById('clearBtn');
+const pasteBtn = document.getElementById('pasteBtn');
+const openBtn = document.getElementById('openBtn');
+const autoplayBtn = document.getElementById('autoplayBtn');
+const autoplayState = document.getElementById('autoplayState');
+const pipBtn = document.getElementById('pipBtn');
+const cinemaBtn = document.getElementById('cinemaBtn');
+const themeToggle = document.getElementById('themeToggle');
+
+const skeletonLoader = document.getElementById('skeletonLoader');
+const fallback = document.getElementById('fallback');
+const fallbackLink = document.getElementById('fallbackLink');
+const fallbackMessage = document.getElementById('fallbackMessage');
+
+const videoTitle = document.getElementById('videoTitle');
+const videoDesc = document.getElementById('videoDesc');
+const skeletonTextTitle = document.getElementById('skeletonTextTitle');
+const skeletonTextDesc = document.getElementById('skeletonTextDesc');
+const statusText = document.getElementById('statusText');
+
+const historyList = document.getElementById('historyList');
+const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+// Controlli Playlist In-App
+const playlistControls = document.getElementById('playlistControls');
+const prevVidBtn = document.getElementById('prevVidBtn');
+const nextVidBtn = document.getElementById('nextVidBtn');
+
+// --- STATO DELL'APPLICAZIONE ---
+let autoplay = true;
+let currentVideoId = null;
+let currentPlaylistId = null; 
+let history = JSON.parse(localStorage.getItem('metubeHistory')) || [];
+let player = null; 
+
+// --- INIZIALIZZAZIONE ---
+initTheme();
+renderHistory();
+
+// Questa funzione viene chiamata automaticamente dall'SDK di YouTube caricato nell'HTML
+window.onYouTubeIframeAPIReady = function() {
+  checkUrlParams(); 
+};
+
+// --- FUNZIONI DI UTILITÀ ---
+function getYouTubeInfo(url) {
+  if (!url) return null;
+  
+  let videoId = null;
+  let playlistId = null;
+
+  // Estrazione dell'ID della playlist (?list=...)
+  const listMatch = url.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+  if (listMatch) playlistId = listMatch[1];
+
+  // Estrazione dell'ID del video standard, shorts, embed o link corti
+  const videoMatch = url.match(/(?:v=|\/vi\/|\/embed\/|youtu\.be\/|\/v\/|\/shorts\/|watch\?.*v=)([A-Za-z0-9_-]{11})/);
+  if (videoMatch) {
+    videoId = videoMatch[1];
+  } else {
+    // Controllo se l'utente ha inserito direttamente l'ID da 11 caratteri
+    const directMatch = url.match(/^([A-Za-z0-9_-]{11})$/);
+    if (directMatch) videoId = directMatch[1];
+  }
+
+  // Restituisce il tipo di flusso rilevato
+  if (videoId && playlistId) return { id: videoId, list: playlistId, type: 'mixed' };
+  if (videoId) return { id: videoId, type: 'video' };
+  if (playlistId) return { id: playlistId, type: 'playlist' };
+
+  return null;
+}
+
+function setStatus(text) { 
+  statusText.textContent = text; 
+}
+
+function showSkeleton(show) { 
+  skeletonLoader.style.display = show ? 'block' : 'none';
+  skeletonTextTitle.style.display = show ? 'block' : 'none';
+  skeletonTextDesc.style.display = show ? 'block' : 'none';
+  videoTitle.style.display = show ? 'none' : 'block';
+  videoDesc.style.display = show ? 'none' : 'block';
+}
+
+function showFallback(show, msg = "Il video non può essere riprodotto qui.") { 
+  fallback.style.display = show ? 'block' : 'none'; 
+  fallbackMessage.textContent = msg;
+}
+
+// Assicura che il div target del video esista sempre nel DOM prima di inizializzare il player
+function ensureVideoContainerExists() {
+  if (!document.getElementById('videoContainer')) {
+    const newDiv = document.createElement('div');
+    newDiv.id = 'videoContainer';
+    const frame = document.querySelector('.video-frame');
+    frame.insertBefore(newDiv, frame.firstChild);
+  }
+}
+
+// --- LOGICA DI CARICAMENTO DEL PLAYER ---
+async function loadPlayerFromUrl(url) {
+  const info = getYouTubeInfo(url);
+  
+  if (!info) { 
+    showFallback(true, "Link non valido. Inserisci un URL di YouTube o un ID corretto.");
+    return; 
+  }
+  
+  // Evita di ricaricare se lo stesso video/playlist è già in riproduzione
+  if (info.id === currentVideoId && info.list === currentPlaylistId) return;
+
+  currentVideoId = info.id || null;
+  currentPlaylistId = info.list || null;
+  
+  setStatus('Recupero info...');
+  showSkeleton(true);
+  showFallback(false);
+  playlistControls.style.display = 'none';
+
+  let title = "Video in riproduzione";
+  let author = "Player incorporato";
+
+  // Tentativo di recuperare il titolo del video tramite NoEmbed (API esterna aperta)
+  if (info.type === 'playlist') {
+    title = "Playlist di YouTube";
+    author = "Più video in coda";
+  } else {
+    try {
+      const res = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${info.id}`);
+      const data = await res.json();
+      if (!data.error) {
+        title = data.title;
+        author = data.author_name;
+      }
+    } catch (err) {
+      console.warn("Recupero titolo esterno fallito, uso i dati interni del player.");
+    }
+  }
+
+  setStatus('Caricamento player...');
+  const autoplayParam = autoplay ? 1 : 0;
+
+  // Distruzione del vecchio player per liberare memoria ed evitare conflitti audio
+  if (player) {
+    if (typeof player.destroy === 'function') player.destroy();
+    player = null;
+  }
+  ensureVideoContainerExists();
+
+  let playerVars = {
+    'autoplay': autoplayParam,
+    'rel': 0,
+    'modestbranding': 1,
+    'playsinline': 1
+  };
+
+  if (info.type === 'playlist') {
+    playerVars.listType = 'playlist';
+    playerVars.list = info.id;
+  } else if (info.type === 'mixed') {
+    playerVars.list = info.list;
+  }
+
+  // Generazione del player tramite le API di riproduzione ufficiali di YouTube
+  player = new YT.Player('videoContainer', {
+    height: '100%',
+    width: '100%',
+    videoId: info.id || '',
+    playerVars: playerVars,
+    events: {
+      'onReady': (event) => {
+        showSkeleton(false);
+        setStatus('Completato');
+        
+        // Fallback sul titolo se NoEmbed ha fallito ma il player ha i dati pronti
+        if (title === "Video in riproduzione" && player.getVideoData) {
+          const vData = player.getVideoData();
+          if (vData && vData.title) {
+            title = vData.title;
+            author = vData.author;
+          }
+        }
+
+        videoTitle.textContent = title;
+        videoDesc.textContent = author ? `Canale: ${author}` : `Playlist (ID: ${info.list})`;
+        
+        if (info.type === 'playlist' || info.type === 'mixed') {
+          playlistControls.style.display = 'flex';
+        }
+
+        // Configura il link del pulsante di fallback esterno
+        if (info.type === 'playlist') fallbackLink.href = `https://youtube.com/playlist?list=${info.id}`;
+        else if (info.type === 'mixed') fallbackLink.href = `https://youtu.be/${info.id}?list=${info.list}`;
+        else fallbackLink.href = `https://youtu.be/${info.id}`;
+        
+        saveToHistory(title, url);
+      },
+      'onStateChange': (event) => {
+        // Aggiorna titolo e autore se l'utente avanza in un Mix o Playlist
+        if (event.data === YT.PlayerState.PLAYING && player.getVideoData) {
+          const data = player.getVideoData();
+          if (data && data.title && data.video_id !== currentVideoId) {
+            currentVideoId = data.video_id;
+            videoTitle.textContent = data.title;
+            videoDesc.textContent = data.author ? `Canale: ${data.author}` : "Player incorporato";
+          }
+        }
+      },
+      'onError': (event) => {
+        showSkeleton(false);
+        // Errore 150/101: l'autore ha bloccato l'incorporamento sui siti esterni
+        if (event.data === 150 || event.data === 101) {
+          showFallback(true, "L'autore ha bloccato la riproduzione fuori da YouTube.");
+        } else {
+          showFallback(true, "Video non disponibile o rimosso.");
+        }
+        setStatus('Errore di riproduzione');
+      }
+    }
+  });
+}
+
+// --- CONTROLLI PLAYLIST IN-APP ---
+nextVidBtn.addEventListener('click', () => {
+  if (player && typeof player.nextVideo === 'function') {
+    setStatus('Cambio video...');
+    player.nextVideo();
+  }
+});
+
+prevVidBtn.addEventListener('click', () => {
+  if (player && typeof player.previousVideo === 'function') {
+    setStatus('Cambio video...');
+    player.previousVideo();
+  }
+});
+
+// --- CRONOLOGIA LOCALE (LocalStorage) ---
+function saveToHistory(title, url) {
+  history = history.filter(item => item.url !== url);
+  history.unshift({ title, url });
+  if (history.length > 5) history.pop(); // Mantiene solo i 5 video più recenti
+  
+  localStorage.setItem('metubeHistory', JSON.stringify(history));
+  renderHistory();
+}
+
+function renderHistory() {
+  historyList.innerHTML = '';
+  if (history.length === 0) {
+    historyList.innerHTML = '<li class="muted" style="background:transparent; cursor:default; border:none; padding-left:0;">Nessun video recente</li>';
+    clearHistoryBtn.style.display = 'none';
+    return;
+  }
+  
+  clearHistoryBtn.style.display = 'block';
+
+  history.forEach((item, index) => {
+    const li = document.createElement('li');
+    
+    const textSpan = document.createElement('span');
+    textSpan.className = 'history-item-text';
+    textSpan.textContent = `▶ ${item.title}`;
+    textSpan.title = item.title;
+    
+    const delBtn = document.createElement('button');
+    delBtn.innerHTML = '&times;';
+    delBtn.className = 'delete-history-btn';
+    delBtn.title = 'Rimuovi dalla cronologia';
+    
+    li.appendChild(textSpan);
+    li.appendChild(delBtn);
+
+    textSpan.addEventListener('click', () => {
+      urlInput.value = item.url;
+      loadPlayerFromUrl(item.url);
+    });
+
+    delBtn.addEventListener('click', (e) => {
+      e.stopPropagation(); 
+      history.splice(index, 1);
+      localStorage.setItem('metubeHistory', JSON.stringify(history));
+      renderHistory();
+    });
+
+    historyList.appendChild(li);
+  });
+}
+
+clearHistoryBtn.addEventListener('click', () => {
+  history = [];
+  localStorage.removeItem('metubeHistory');
+  renderHistory();
+});
+
+// --- COPIA/SHARE PARAMS LINK URL ---
+function checkUrlParams() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const v = urlParams.get('v');
+  const list = urlParams.get('list');
+  
+  if (v && list) {
+    urlInput.value = `https://youtu.be/${v}?list=${list}`;
+    loadPlayerFromUrl(urlInput.value);
+  } else if (v) {
+    urlInput.value = `https://youtu.be/${v}`;
+    loadPlayerFromUrl(urlInput.value);
+  } else if (list) {
+    urlInput.value = `https://youtube.com/playlist?list=${list}`;
+    loadPlayerFromUrl(urlInput.value);
+  }
+}
+
+// --- GESTIONE TEMA (Chiaro / Scuro) ---
+function initTheme() {
+  const savedTheme = localStorage.getItem('metubeTheme') || 'dark';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  themeToggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+}
+
+themeToggle.addEventListener('click', () => {
+  const currentTheme = document.documentElement.getAttribute('data-theme');
+  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', newTheme);
+  localStorage.setItem('metubeTheme', newTheme);
+  themeToggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+});
+
+// --- MODALITÀ CINEMA E MINI PLAYER ---
+cinemaBtn.addEventListener('click', () => {
+  const wrap = document.querySelector('.wrap');
+  const preview = document.querySelector('.preview');
+  
+  if (preview.classList.contains('mini-player-active')) {
+     preview.classList.remove('mini-player-active');
+     pipBtn.style.color = "inherit";
+     pipBtn.textContent = "Mini Player";
+  }
+
+  wrap.classList.toggle('cinema-active');
+  preview.classList.toggle('cinema-active');
+  
+  if (wrap.classList.contains('cinema-active')) {
+    cinemaBtn.style.color = "var(--accent)";
+    cinemaBtn.textContent = "Esci da Cinema";
+  } else {
+    cinemaBtn.style.color = "inherit";
+    cinemaBtn.textContent = "Modalità Cinema";
+  }
+});
+
+pipBtn.addEventListener('click', async () => {
+  const iframe = document.querySelector('.video-frame iframe');
+  
+  if (!iframe) {
+    alert("Carica prima un video!");
+    return;
+  }
+
+  // Verifica supporto API Document Picture-in-Picture del Browser (Finestra Esterna Avanzata)
+  if ('documentPictureInPicture' in window) {
+    try {
+      if (window.documentPictureInPicture.window) {
+        window.documentPictureInPicture.window.close();
+        return;
+      }
+
+      const pipWindow = await window.documentPictureInPicture.requestWindow({
+        width: 480,
+        height: 270,
+      });
+
+      pipWindow.document.body.style.margin = '0';
+      pipWindow.document.body.style.backgroundColor = '#000';
+      pipWindow.document.body.style.overflow = 'hidden';
+      
+      iframe.style.width = '100vw';
+      iframe.style.height = '100vh';
+      
+      pipWindow.document.body.appendChild(iframe);
+      pipBtn.style.color = "var(--accent)";
+      pipBtn.textContent = "Chiudi Mini (App)";
+
+      pipWindow.addEventListener('pagehide', () => {
+        iframe.style.width = '100%';
+        iframe.style.height = '100%';
+        ensureVideoContainerExists();
+        document.getElementById('videoContainer').appendChild(iframe);
+        pipBtn.style.color = "inherit";
+        pipBtn.textContent = "Mini Player";
+      });
+
+      return; 
+
+    } catch (err) {
+      console.warn("Document PiP API fallita o bloccata, eseguo il fallback interno.", err);
+    }
+  }
+
+  // Fallback: Mini Player Interno alla Pagina (Utile per Smartphone e Android)
+  const wrap = document.querySelector('.wrap');
+  const preview = document.querySelector('.preview');
+  
+  if (wrap.classList.contains('cinema-active')) {
+     wrap.classList.remove('cinema-active');
+     preview.classList.remove('cinema-active');
+     cinemaBtn.style.color = "inherit";
+     cinemaBtn.textContent = "Modalità Cinema";
+  }
+
+  preview.classList.toggle('mini-player-active');
+  if (preview.classList.contains('mini-player-active')) {
+    pipBtn.style.color = "var(--accent)";
+    pipBtn.textContent = "Disattiva Mini";
+  } else {
+    pipBtn.style.color = "inherit";
+    pipBtn.textContent = "Mini Player";
+  }
+});
+
+// --- EVENT LISTENERS DEI PULSANTI ---
+loadBtn.addEventListener('click', () => loadPlayerFromUrl(urlInput.value));
+urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') loadPlayerFromUrl(urlInput.value); });
+
+clearBtn.addEventListener('click', () => {
+  urlInput.value = '';
+  currentVideoId = null;
+  currentPlaylistId = null;
+  playlistControls.style.display = 'none';
+  if (player) {
+    if (typeof player.destroy === 'function') player.destroy();
+    player = null;
+  }
+  ensureVideoContainerExists();
+  showFallback(false);
+  setStatus('Pronto');
+  videoTitle.textContent = 'Nessun video caricato';
+  videoDesc.textContent = 'Inserisci un link per iniziare.';
+  
+  const preview = document.querySelector('.preview');
+  const wrap = document.querySelector('.wrap');
+  preview.classList.remove('mini-player-active');
+  wrap.classList.remove('cinema-active');
+  preview.classList.remove('cinema-active');
+  pipBtn.textContent = "Mini Player";
+  pipBtn.style.color = "inherit";
+  cinemaBtn.textContent = "Modalità Cinema";
+  cinemaBtn.style.color = "inherit";
+});
+
+pasteBtn.addEventListener('click', async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (text) {
+      urlInput.value = text;
+      loadPlayerFromUrl(text); 
+    }
+  } catch (err) {
+    alert("Permesso per gli appunti negato o non supportato su questo dispositivo. Usa il comando incolla nativo del tuo telefono o tastiera.");
+  }
+});
+
+openBtn.addEventListener('click', () => { 
+  if (currentVideoId || currentPlaylistId) {
+    let link = '';
+    if (currentVideoId && currentPlaylistId) link = `https://youtu.be/${currentVideoId}?list=${currentPlaylistId}`;
+    else if (currentVideoId) link = `https://youtu.be/${currentVideoId}`;
+    else if (currentPlaylistId) link = `https://youtube.com/playlist?list=${currentPlaylistId}`;
+    
+    window.open(link, '_blank'); 
+  } else {
+    alert("Nessun video caricato al momento!");
+  }
+});
+
+autoplayBtn.addEventListener('click', () => {
+  autoplay = !autoplay;
+  autoplayState.textContent = autoplay ? 'ON' : 'OFF';
+  autoplayState.style.color = autoplay ? 'var(--accent)' : 'var(--muted)';
+});
+
+// Shortcut da tastiera desktop: premendo il tasto "/" si sposta il cursore direttamente sull'input del link
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && document.activeElement !== urlInput) {
+    e.preventDefault(); 
+    urlInput.focus();
+  }
+});
+</script>
