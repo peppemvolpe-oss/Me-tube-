@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Metube</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,
+  <svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'>
+  <defs>
+  <linearGradient id='grad' x1='0%' y1='0%' x2='100%' y2='100%'>
+  <stop offset='0%' stop-color='%237c3aed'/>
+  <stop offset='100%' stop-color='%23436dff'/>
+  </linearGradient>
+  </defs>
+  <rect width='100%' height='100%' rx='48' fill='url(%23grad)'/>
+  <text x='50%' y='58%' font-size='120' text-anchor='middle' fill='white' font-family='Inter'>Mē</text>
+  </svg>">
+</head>
+<body>
+<main class="wrap" role="main" aria-labelledby="main-title">
+
+  <section class="controls" aria-labelledby="controls-title">
+    <header>
+      <div style="display: flex; gap: 16px; align-items: center; flex: 1;">
+        <div class="logo" aria-hidden="true">Mē</div>
+        <div>
+          <h1 id="main-title">Metube</h1>
+          <p class="lead">Niente distrazioni, solo i tuoi video.</p>
+        </div>
+      </div>
+      <button id="themeToggle" class="btn ghost icon-btn" title="Cambia tema">🌓</button>
+    </header>
+
+    <label for="youtubeUrl" class="sr-only">Link YouTube</label>
+    <div class="input-row" role="group" aria-label="Controlli video">
+      <input id="youtubeUrl" type="text" inputmode="url" placeholder="Incolla link o premi '/'..." aria-describedby="helpText">
+      <button id="pasteBtn" class="btn ghost" title="Incolla dagli appunti">Incolla</button>
+      <button id="loadVideo" class="btn primary" title="Carica il video">Carica</button>
+    </div>
+
+    <div class="small-controls">
+      <button id="clearBtn" class="btn ghost" title="Pulisci input">Cancella</button>
+      <button id="openBtn" class="btn ghost" title="Apri su YouTube">Apri su YT</button>
+      <button id="cinemaBtn" class="btn ghost" title="Modalità Cinema">Modalità Cinema</button>
+      <button id="pipBtn" class="btn ghost" title="Mini Player">Mini Player</button>
+      <button id="autoplayBtn" class="btn ghost" title="Attiva/disattiva autoplay">Autoplay: <strong id="autoplayState" style="color: var(--accent);">ON</strong></button>
+    </div>
+    
+    <div class="history-container">
+      <div class="history-header">
+        <div class="muted" style="font-size: 0.85rem;">Ultimi video riprodotti:</div>
+        <button id="clearHistoryBtn" class="btn ghost small-btn" title="Cancella tutta la cronologia" style="display: none;">Svuota</button>
+      </div>
+      <ul id="historyList" class="history-list">
+        </ul>
+    </div>
+
+    <div class="welcome">
+      Benvenuto su <strong>Metube</strong>! Usa i controlli sotto il player per scorrere i brani delle playlist e dei Mix musicali.
+    </div>
+  </section>
+
+  <section class="preview" aria-live="polite" aria-atomic="true">
+    <div class="muted-bar">
+      <div class="muted">Anteprima video</div>
+      <div class="muted badge-status">Stato: <span id="statusText">Pronto</span></div>
+    </div>
+
+    <article class="player-card" aria-labelledby="playerTitle" role="region">
+      <h2 id="playerTitle" class="sr-only">Player video</h2>
+      
+      <div class="video-frame shine" role="figure" aria-label="Contenitore del video">
+        <div id="videoContainer"></div>
+        
+        <div id="skeletonLoader" class="skeleton-frame" aria-hidden="true" style="display: none;"></div>
+
+        <div id="fallback" class="fallback">
+          <p id="fallbackMessage">Il video non può essere riprodotto qui.</p>
+          <a id="fallbackLink" class="btn primary" href="#" target="_blank" rel="noopener noreferrer">Apri su YouTube</a>
+        </div>
+      </div>
+
+      <div id="playlistControls" class="playlist-controls" style="display: none;">
+        <button id="prevVidBtn" class="btn ghost" title="Video precedente">⏮️ Precedente</button>
+        <button id="nextVidBtn" class="btn ghost" title="Video successivo">Successivo ⏭️</button>
+      </div>
+
+      <figcaption>
+        <div class="caption-left">
+          <strong id="videoTitle" style="font-size: 1.1rem; display: block;">Nessun video caricato</strong>
+          <div id="skeletonTextTitle" class="skeleton-text" style="display: none; width: 80%; height: 24px; margin-bottom: 8px;"></div>
+          
+          <div id="videoDesc" class="muted" style="margin-top: 4px;">Inserisci un link per iniziare.</div>
+          <div id="skeletonTextDesc" class="skeleton-text" style="display: none; width: 50%; height: 16px; margin-top: 4px;"></div>
+        </div>
+      </figcaption>
+    </article>
+
+    <div class="footer">
+      <div></div>
+      <div class="muted">Costruito con ❤️ — Peppe</div>
+    </div>
+  </section>
+
+</main>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script src="script.js"></script>
+</body>
+</html>
