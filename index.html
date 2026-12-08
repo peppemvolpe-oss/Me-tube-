@@ -4,13 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Metube</title>
-  
+  <meta name="description" content="Metube — niente distrazioni, solo i tuoi video. Preferiti, coda Guarda dopo, scorciatoie da tastiera.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  
   <link rel="stylesheet" href="style.css">
-
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,
   <svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'>
   <defs>
@@ -51,15 +49,36 @@
       <button id="cinemaBtn" class="btn ghost" title="Modalità Cinema">Modalità Cinema</button>
       <button id="pipBtn" class="btn ghost" title="Mini Player">Mini Player</button>
       <button id="autoplayBtn" class="btn ghost" title="Attiva/disattiva autoplay">Autoplay: <strong id="autoplayState" style="color: var(--accent);">ON</strong></button>
+      <button id="helpBtn" class="btn ghost" title="Scorciatoie da tastiera">Scorciatoie ?</button>
     </div>
-    
+
     <div class="history-container">
       <div class="history-header">
         <div class="muted" style="font-size: 0.85rem;">Ultimi video riprodotti:</div>
         <button id="clearHistoryBtn" class="btn ghost small-btn" title="Cancella tutta la cronologia" style="display: none;">Svuota</button>
       </div>
-      <ul id="historyList" class="history-list">
-        </ul>
+      <ul id="historyList" class="history-list"></ul>
+    </div>
+
+    <div class="history-container">
+      <div class="history-header">
+        <div class="muted" style="font-size: 0.85rem;">⭐ Preferiti:</div>
+        <button id="clearFavBtn" class="btn ghost small-btn" title="Cancella tutti i preferiti" style="display: none;">Svuota</button>
+      </div>
+      <ul id="favList" class="history-list"></ul>
+    </div>
+
+    <div class="history-container">
+      <div class="history-header">
+        <div class="muted" style="font-size: 0.85rem;">🕐 Guarda dopo:</div>
+        <button id="playQueueBtn" class="btn ghost small-btn" title="Riproduci la coda dall'inizio" style="display: none;">▶ Riproduci coda</button>
+      </div>
+      <ul id="queueList" class="history-list"></ul>
+    </div>
+
+    <div class="suggest-container">
+      <div class="muted" style="font-size: 0.85rem; margin-bottom: 8px;">Prova con:</div>
+      <ul id="suggestList" class="suggest-list"></ul>
     </div>
 
     <div class="welcome">
@@ -75,12 +94,10 @@
 
     <article class="player-card" aria-labelledby="playerTitle" role="region">
       <h2 id="playerTitle" class="sr-only">Player video</h2>
-      
+
       <div class="video-frame shine" role="figure" aria-label="Contenitore del video">
         <div id="videoContainer"></div>
-        
         <div id="skeletonLoader" class="skeleton-frame" aria-hidden="true" style="display: none;"></div>
-
         <div id="fallback" class="fallback">
           <p id="fallbackMessage">Il video non può essere riprodotto qui.</p>
           <a id="fallbackLink" class="btn primary" href="#" target="_blank" rel="noopener noreferrer">Apri su YouTube</a>
@@ -92,11 +109,34 @@
         <button id="nextVidBtn" class="btn ghost" title="Video successivo">Successivo ⏭️</button>
       </div>
 
+      <div class="player-actions">
+        <button id="favBtn" class="btn ghost" title="Aggiungi ai preferiti">☆ Preferito</button>
+        <button id="queueBtn" class="btn ghost" title="Aggiungi alla coda Guarda dopo">＋ Guarda dopo</button>
+        <button id="copyLinkBtn" class="btn ghost" title="Copia il link del video">🔗 Copia link</button>
+        <button id="loopBtn" class="btn ghost" title="Ripeti video / playlist" aria-pressed="false">🔁 Loop: OFF</button>
+        <button id="shuffleBtn" class="btn ghost" title="Riproduci la playlist in ordine casuale" aria-pressed="false">🔀 Shuffle: OFF</button>
+      </div>
+      <div id="copyToast" class="copy-toast" role="status" style="display: none;">Link copiato</div>
+
+      <div class="playback-controls">
+        <label for="speedSelect">Velocità</label>
+        <select id="speedSelect" aria-label="Velocità di riproduzione">
+          <option value="0.5">0,5×</option>
+          <option value="0.75">0,75×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.25">1,25×</option>
+          <option value="1.5">1,5×</option>
+          <option value="2">2×</option>
+        </select>
+        <label for="volumeRange">Volume</label>
+        <input id="volumeRange" type="range" min="0" max="100" value="100" aria-label="Volume">
+        <span id="volumeValue" class="muted">100%</span>
+      </div>
+
       <figcaption>
         <div class="caption-left">
           <strong id="videoTitle" style="font-size: 1.1rem; display: block;">Nessun video caricato</strong>
           <div id="skeletonTextTitle" class="skeleton-text" style="display: none; width: 80%; height: 24px; margin-bottom: 8px;"></div>
-          
           <div id="videoDesc" class="muted" style="margin-top: 4px;">Inserisci un link per iniziare.</div>
           <div id="skeletonTextDesc" class="skeleton-text" style="display: none; width: 50%; height: 16px; margin-top: 4px;"></div>
         </div>
@@ -110,6 +150,23 @@
   </section>
 
 </main>
+
+<div id="helpPanel" class="help-panel" role="dialog" aria-label="Scorciatoie da tastiera" style="display: none;">
+  <div class="help-card">
+    <div class="help-header"><strong>Scorciatoie da tastiera</strong><button id="helpCloseBtn" class="btn ghost small-btn" title="Chiudi">✕</button></div>
+    <ul>
+      <li><kbd>Spazio</kbd> play / pausa</li>
+      <li><kbd>←</kbd> <kbd>→</kbd> indietro / avanti 10 secondi</li>
+      <li><kbd>↑</kbd> <kbd>↓</kbd> volume su / giù</li>
+      <li><kbd>F</kbd> schermo intero</li>
+      <li><kbd>M</kbd> muto / audio</li>
+      <li><kbd>N</kbd> video successivo</li>
+      <li><kbd>P</kbd> video precedente</li>
+      <li><kbd>/</kbd> vai al campo del link</li>
+      <li><kbd>Esc</kbd> chiudi questo pannello</li>
+    </ul>
+  </div>
+</div>
 
 <script src="https://www.youtube.com/iframe_api"></script>
 <script src="script.js"></script>

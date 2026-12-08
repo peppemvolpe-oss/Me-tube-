@@ -218,3 +218,44 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
   flex: 1;
   max-width: 200px;
 }
+/* --- Nuovo in MeTube v2: preferiti, coda, anteprime, azioni player --- */
+.btn { min-height: 44px; }
+.input-row { flex-wrap: wrap; }
+.input-row input[type="text"] { flex: 1 1 220px; min-width: 0; font-size: 1rem; padding: 14px 16px; }
+.input-row .btn { flex: 0 0 auto; }
+.small-controls .btn { flex: 1 1 45%; min-height: 48px; font-size: 1rem; }
+.thumb { width: 96px; height: 54px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; background: #000; }
+.history-list li { align-items: center; gap: 10px; }
+.history-item-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.history-item-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-item-author { font-size: 0.75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.player-actions .btn { flex: 1 1 45%; min-height: 48px; font-size: 1rem; }
+.btn.active-toggle { border-color: var(--accent); color: var(--accent); background: var(--input-bg); }
+.copy-toast { background: var(--accent); color: #022c22; font-weight: 700; text-align: center; padding: 10px; border-radius: 10px; margin-top: 4px; }
+.playback-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 0.9rem; }
+.playback-controls select { padding: 10px; border-radius: 10px; border: 1px solid var(--panel-border); background: var(--input-bg); color: var(--text); font-size: 1rem; min-height: 44px; }
+.playback-controls input[type="range"] { flex: 1; min-width: 120px; accent-color: var(--accent); }
+.suggest-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.suggest-list li { display: flex; gap: 8px; align-items: center; background: var(--panel-bg); border: 1px solid transparent; border-radius: 10px; padding: 8px; cursor: pointer; }
+.suggest-list li:hover { border-color: var(--accent); }
+.suggest-list .thumb { width: 80px; height: 45px; }
+.help-panel { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 10000; padding: 20px; }
+.help-card { background: var(--bg1); color: var(--text); border: 1px solid var(--panel-border); border-radius: 16px; padding: 20px; max-width: 420px; width: 100%; }
+.help-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.help-card ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.help-card kbd { background: var(--input-bg); border: 1px solid var(--panel-border); border-radius: 6px; padding: 2px 8px; font-family: inherit; }
+@media (max-width: 900px) {
+  body { padding: 12px; align-items: flex-start; }
+  .wrap { padding: 14px; gap: 16px; }
+  .controls, .preview { padding: 14px; }
+  .suggest-list { grid-template-columns: 1fr; }
+  .player-actions .btn { flex: 1 1 100%; }
+  .preview.mini-player-active .video-frame { width: calc(100vw - 32px); right: 16px; bottom: 16px; }
+}
+.wrap > * { min-width: 0; }
+.controls, .preview { min-width: 0; overflow-wrap: anywhere; }
+.input-row .btn, .small-controls .btn, .player-actions .btn { min-width: 0; }
+.history-list li { min-width: 0; }
+.history-item-text, .suggest-list li, .suggest-list { min-width: 0; }
+.suggest-list li { overflow: hidden; }
