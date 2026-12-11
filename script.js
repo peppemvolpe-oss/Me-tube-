@@ -48,6 +48,7 @@ const speedSelect = document.getElementById('speedSelect');
 const volumeRange = document.getElementById('volumeRange');
 const volumeValue = document.getElementById('volumeValue');
 const installBtn = document.getElementById('installBtn');
+const installBtn2 = document.getElementById('installBtn2');
 const bgBtn = document.getElementById('bgBtn');
 const bgState = document.getElementById('bgState');
 
@@ -81,6 +82,15 @@ let deferredInstallPrompt = null;
 let wasPlayingBeforeHidden = false;
 let bgResumeTried = false;
 
+// --- SCHERMATE DELL'APP (una sola visibile alla volta) ---
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(function (s) { s.classList.toggle('active', s.getAttribute('data-screen') === name); });
+  document.querySelectorAll('.nav-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-nav') === name); });
+}
+document.querySelectorAll('.nav-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () { showScreen(btn.getAttribute('data-nav')); });
+});
+
 // --- SCHEDE (una lista alla volta, in una sola schermata) ---
 document.querySelectorAll('.tab-btn').forEach(function (btn) {
   btn.addEventListener('click', function () {
@@ -92,13 +102,22 @@ document.querySelectorAll('.tab-btn').forEach(function (btn) {
 });
 
 // --- INSTALLAZIONE COME APP ---
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
 function updateInstallBtn() {
-  if (!installBtn) return;
-  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  var show = !standalone;
-  installBtn.style.display = show ? 'inline-flex' : 'none';
+  var show = !isStandalone();
+  if (installBtn) installBtn.style.display = show ? 'inline-flex' : 'none';
+  if (installBtn2) installBtn2.style.display = show ? 'flex' : 'none';
   var card = document.getElementById('storeCard');
   if (card) card.style.display = show ? 'flex' : 'none';
+}
+async function promptInstall() {
+  if (!deferredInstallPrompt) { showToast('Apri questa pagina in Chrome, poi dal menu scegli Installa app o Aggiungi a schermata Home'); return; }
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  updateInstallBtn();
 }
 window.addEventListener('beforeinstallprompt', function (e) {
   e.preventDefault();
@@ -110,13 +129,8 @@ window.addEventListener('appinstalled', function () {
   updateInstallBtn();
   showToast('MeTube installata');
 });
-if (installBtn) installBtn.addEventListener('click', async function () {
-  if (!deferredInstallPrompt) { showToast('Dal menu del browser scegli Installa app o Aggiungi a schermata Home'); return; }
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt = null;
-  updateInstallBtn();
-});
+if (installBtn) installBtn.addEventListener('click', promptInstall);
+if (installBtn2) installBtn2.addEventListener('click', promptInstall);
 updateInstallBtn();
 
 // --- SERVICE WORKER (serve per installarla e aprirla anche offline) ---
@@ -502,6 +516,7 @@ function videoListItem(item, opts) {
   li.appendChild(textWrap);
   textWrap.addEventListener('click', function() {
     urlInput.value = item.url;
+    showScreen('home');
     loadPlayerFromUrl(item.url);
   });
   if (opts && opts.onRemove) {
@@ -644,6 +659,7 @@ function renderSuggested() {
     li.addEventListener('click', function() {
       const url = 'https://youtu.be/' + v.id;
       urlInput.value = url;
+      showScreen('home');
       loadPlayerFromUrl(url);
     });
     suggestList.appendChild(li);
