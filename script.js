@@ -47,6 +47,9 @@ const shuffleBtn = document.getElementById('shuffleBtn');
 const speedSelect = document.getElementById('speedSelect');
 const volumeRange = document.getElementById('volumeRange');
 const volumeValue = document.getElementById('volumeValue');
+const installBtn = document.getElementById('installBtn');
+const bgBtn = document.getElementById('bgBtn');
+const bgState = document.getElementById('bgState');
 
 // Video di esempio, tutti esistenti e verificati con noembed
 const SUGGESTED_VIDEOS = [
@@ -73,6 +76,110 @@ let savedVolume = parseInt(localStorage.getItem('metubeVolume'), 10);
 if (isNaN(savedVolume)) savedVolume = 100;
 let player = null;
 let copyToastTimer = null;
+let backgroundEnabled = localStorage.getItem('metubeBackground') !== '0';
+let deferredInstallPrompt = null;
+let wasPlayingBeforeHidden = false;
+let bgResumeTried = false;
+
+// --- SCHEDE (una lista alla volta, in una sola schermata) ---
+document.querySelectorAll('.tab-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.toggle('active', p.getAttribute('data-panel') === btn.getAttribute('data-tab')); });
+  });
+});
+
+// --- INSTALLAZIONE COME APP ---
+function updateInstallBtn() {
+  if (!installBtn) return;
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  var show = !!(deferredInstallPrompt && !standalone);
+  installBtn.style.display = show ? 'inline-flex' : 'none';
+  var card = document.getElementById('storeCard');
+  if (card) card.style.display = show ? 'flex' : 'none';
+}
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  updateInstallBtn();
+});
+window.addEventListener('appinstalled', function () {
+  deferredInstallPrompt = null;
+  updateInstallBtn();
+  showToast('MeTube installata');
+});
+if (installBtn) installBtn.addEventListener('click', async function () {
+  if (!deferredInstallPrompt) { showToast('Apri il menu del browser e scegli Installa app'); return; }
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  updateInstallBtn();
+});
+updateInstallBtn();
+
+// --- SERVICE WORKER (serve per installarla e aprirla anche offline) ---
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () { /* installazione resta comunque disponibile dal browser */ });
+  });
+}
+
+// --- RIPRODUZIONE IN BACKGROUND ---
+function updateBgButton() {
+  if (!bgBtn || !bgState) return;
+  bgState.textContent = backgroundEnabled ? 'ON' : 'OFF';
+  bgState.style.color = backgroundEnabled ? 'var(--accent)' : 'var(--muted)';
+  bgBtn.classList.toggle('active-toggle', backgroundEnabled);
+}
+if (bgBtn) bgBtn.addEventListener('click', function () {
+  backgroundEnabled = !backgroundEnabled;
+  localStorage.setItem('metubeBackground', backgroundEnabled ? '1' : '0');
+  updateBgButton();
+  showToast(backgroundEnabled ? 'Background attivo' : 'Background disattivo');
+});
+updateBgButton();
+
+function updateMediaSession(state) {
+  if (!('mediaSession' in navigator)) return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: currentTitle || 'Metube',
+      artist: currentAuthor || 'Peppe',
+      album: 'Metube',
+      artwork: currentVideoId ? [{ src: thumbUrl(currentVideoId), sizes: '320x180', type: 'image/jpeg' }] : []
+    });
+    navigator.mediaSession.playbackState = state || 'none';
+    navigator.mediaSession.setActionHandler('play', function () { if (player && player.playVideo) player.playVideo(); });
+    navigator.mediaSession.setActionHandler('pause', function () { if (player && player.pauseVideo) player.pauseVideo(); });
+    navigator.mediaSession.setActionHandler('previoustrack', function () { prevVideo(); });
+    navigator.mediaSession.setActionHandler('nexttrack', function () { nextVideo(); });
+    navigator.mediaSession.setActionHandler('seekbackward', function (d) { if (player && player.getCurrentTime) player.seekTo(Math.max(0, player.getCurrentTime() - (d && d.seekOffset || 10)), true); });
+    navigator.mediaSession.setActionHandler('seekforward', function (d) { if (player && player.getCurrentTime) player.seekTo(player.getCurrentTime() + (d && d.seekOffset || 10), true); });
+    navigator.mediaSession.setActionHandler('seekto', function (d) { if (player && d.seekTime != null) player.seekTo(d.seekTime, true); });
+  } catch (e) { /* controlli di sistema non disponibili su questo browser */ }
+}
+
+function tryResumeInBackground() {
+  if (!backgroundEnabled || !wasPlayingBeforeHidden || !player) return;
+  if (bgResumeTried) return;
+  bgResumeTried = true;
+  try {
+    if (player.getPlayerState && player.getPlayerState() !== 1) player.playVideo();
+  } catch (e) { /* il browser ha bloccato la ripresa automatica */ }
+}
+document.addEventListener('visibilitychange', function () {
+  if (!player || !player.getPlayerState) return;
+  if (document.hidden) {
+    wasPlayingBeforeHidden = player.getPlayerState() === 1;
+    bgResumeTried = false;
+    if (backgroundEnabled && wasPlayingBeforeHidden) setTimeout(tryResumeInBackground, 800);
+  } else if (backgroundEnabled && wasPlayingBeforeHidden) {
+    bgResumeTried = false;
+    tryResumeInBackground();
+  }
+});
 
 function loadJSON(key, fallbackValue) {
   try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : fallbackValue; }
@@ -291,6 +398,7 @@ async function loadPlayerFromUrl(url) {
         videoTitle.textContent = title;
         videoDesc.textContent = author ? 'Canale: ' + author : 'Playlist (ID: ' + info.list + ')';
         applyPlaybackSettings();
+        updateMediaSession(autoplay ? 'playing' : 'paused');
         if (info.type === 'playlist' || info.type === 'mixed') {
           playlistControls.style.display = 'flex';
         }
@@ -301,6 +409,9 @@ async function loadPlayerFromUrl(url) {
         updateFavButton();
       },
       'onStateChange': function(event) {
+        if (event.data === YT.PlayerState.PLAYING) updateMediaSession('playing');
+        if (event.data === YT.PlayerState.PAUSED) updateMediaSession('paused');
+        if (event.data === YT.PlayerState.ENDED) updateMediaSession('none');
         if (event.data === YT.PlayerState.PLAYING && player.getVideoData) {
           const data = player.getVideoData();
           if (data && data.title && data.video_id !== currentVideoId) {

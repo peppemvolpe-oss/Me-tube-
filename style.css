@@ -43,30 +43,81 @@ body {
   background: radial-gradient(1200px 600px at 10% 10%, rgba(88,53,255,0.15), transparent 8%),
               radial-gradient(900px 400px at 90% 90%, rgba(37,197,245,0.1), transparent 10%),
               linear-gradient(180deg, var(--bg1), var(--bg2));
-  display: flex; 
-  align-items: center; 
-  justify-content: center; 
-  padding: 28px;
-  overflow-y: auto; /* Permette lo scorrimento in modalità cinema */
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 12px;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 /* Allineamento body quando cinema è attivo */
 body:has(.cinema-active) {
-  align-items: flex-start; /* Sposta il contenuto verso l'alto */
+  align-items: flex-start;
+  overflow-y: auto;
+  height: auto;
+  min-height: 100dvh;
 }
+body:has(.cinema-active) .wrap { height: auto; }
 
-/* WRAP BASE */
+/* WRAP BASE: una sola schermata, niente scorrimento della pagina */
 .wrap {
-  width: 100%; max-width: var(--maxwidth);
+  width: 100%; max-width: 1100px;
+  height: 100%;
+  min-height: 0;
   background: var(--panel-bg);
-  border-radius: 20px; padding: 26px;
+  border-radius: 20px; padding: 20px;
   box-shadow: 0 10px 40px rgba(0,0,0,0.2);
   backdrop-filter: blur(16px) saturate(120%);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--panel-border);
-  display: grid; grid-template-columns: 420px 1fr; gap: 24px;
+  display: grid; grid-template-columns: 400px 1fr; gap: 20px;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
+.controls, .preview { min-height: 0; overflow: hidden; }
+.controls { overflow-y: auto; }
+.preview { overflow-y: auto; }
+
+/* Schede: una lista alla volta, dentro la schermata */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab-btn {
+  flex: 1 1 auto; padding: 9px 8px; border-radius: 10px; border: 1px solid var(--panel-border);
+  background: var(--panel-bg); color: var(--muted); font-family: 'Inter', sans-serif;
+  font-weight: 600; font-size: 0.85rem; cursor: pointer; min-height: 40px; white-space: nowrap;
+}
+.tab-btn.active { background: var(--input-bg); color: var(--text); border-color: var(--accent); }
+.tab-panels { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.tab-panel { display: none; flex: 1; min-height: 0; overflow-y: auto; }
+.tab-panel.active { display: block; }
+#installBtn { white-space: nowrap; }
+
+/* Scheda in stile store: icona, nome, autore, Installa */
+.store-card {
+  display: flex; gap: 14px; align-items: center;
+  background: var(--input-bg); border: 1px solid var(--panel-border);
+  border-radius: 16px; padding: 12px 14px;
+}
+.store-icon { width: 64px; height: 64px; border-radius: 16px; flex: 0 0 auto; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+.store-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.store-name { font-size: 1.15rem; font-weight: 700; }
+.store-dev { font-size: 0.85rem; color: var(--accent); font-weight: 600; }
+.store-meta { font-size: 0.8rem; color: var(--muted); }
+
+/* Grafica da app: barra compatta, schede a pillola, player in primo piano */
+header { margin-bottom: 4px; }
+h1 { font-size: 1.6rem; letter-spacing: -0.02em; }
+.lead { font-size: 0.85rem; }
+.logo { width: 48px; height: 48px; font-size: 20px; border-radius: 13px; }
+.tabs { background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 999px; padding: 4px; }
+.tab-btn { border: none; border-radius: 999px; background: transparent; }
+.tab-btn.active { background: var(--accent); color: #022c22; }
+[data-theme="light"] .tab-btn.active { color: #fff; }
+.video-frame { border-radius: 16px; }
+.player-card { border-radius: 16px; }
+body { -webkit-font-smoothing: antialiased; padding-bottom: env(safe-area-inset-bottom); }
+.wrap { border-radius: 24px; }
+.tab-panel .suggest-list { grid-template-columns: 1fr; }
+@media (max-height: 700px) { .welcome { display: none; } }
 
 /* ============================================================
    MODALITÀ CINEMA - CENTRATA CON SPAZIO SOPRA
@@ -108,10 +159,13 @@ body:has(.cinema-active) {
   border: 1px solid var(--panel-border);
 }
 
-/* Responsività Smartphone */
-@media (max-width: 900px){ 
-  .wrap { grid-template-columns: 1fr; padding: 18px; } 
-  .preview.cinema-active { order: 0; } 
+/* Responsività Smartphone: player sopra, liste sotto, tutto in una schermata */
+@media (max-width: 900px){
+  body { padding: 8px; }
+  .wrap { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); padding: 12px; gap: 12px; }
+  .preview { order: -1; }
+  .controls { order: 0; }
+  .preview.cinema-active { order: 0; }
   .wrap.cinema-active { margin-top: 0; display: grid; background: var(--panel-bg); }
 }
 
@@ -246,8 +300,9 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
 .help-card ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .help-card kbd { background: var(--input-bg); border: 1px solid var(--panel-border); border-radius: 6px; padding: 2px 8px; font-family: inherit; }
 @media (max-width: 900px) {
-  body { padding: 12px; align-items: flex-start; }
-  .wrap { padding: 14px; gap: 16px; }
+  body { padding: 8px; }
+  .wrap { padding: 12px; gap: 12px; }
+  .welcome { display: none; }
   .controls, .preview { padding: 14px; }
   .suggest-list { grid-template-columns: 1fr; }
   .player-actions .btn { flex: 1 1 100%; }

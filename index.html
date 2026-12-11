@@ -2,9 +2,16 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Metube</title>
   <meta name="description" content="Metube — niente distrazioni, solo i tuoi video. Preferiti, coda Guarda dopo, scorciatoie da tastiera.">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Metube">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -36,6 +43,16 @@
       <button id="themeToggle" class="btn ghost icon-btn" title="Cambia tema">🌓</button>
     </header>
 
+    <div id="storeCard" class="store-card" style="display: none;">
+      <img class="store-icon" src="icon-192.png" alt="Icona di Metube" width="72" height="72">
+      <div class="store-info">
+        <strong class="store-name">Metube</strong>
+        <span class="store-dev">Peppe Volpe</span>
+        <span class="store-meta">App • Musica e video • Gratis</span>
+      </div>
+      <button id="installBtn" class="btn primary" title="Installa MeTube come app">Installa</button>
+    </div>
+
     <label for="youtubeUrl" class="sr-only">Link YouTube</label>
     <div class="input-row" role="group" aria-label="Controlli video">
       <input id="youtubeUrl" type="text" inputmode="url" placeholder="Incolla link o premi '/'..." aria-describedby="helpText">
@@ -49,41 +66,49 @@
       <button id="cinemaBtn" class="btn ghost" title="Modalità Cinema">Modalità Cinema</button>
       <button id="pipBtn" class="btn ghost" title="Mini Player">Mini Player</button>
       <button id="autoplayBtn" class="btn ghost" title="Attiva/disattiva autoplay">Autoplay: <strong id="autoplayState" style="color: var(--accent);">ON</strong></button>
+      <button id="bgBtn" class="btn ghost" title="Continua a suonare anche quando esci dall'app">Background: <strong id="bgState" style="color: var(--accent);">ON</strong></button>
       <button id="helpBtn" class="btn ghost" title="Scorciatoie da tastiera">Scorciatoie ?</button>
     </div>
 
-    <div class="history-container">
-      <div class="history-header">
-        <div class="muted" style="font-size: 0.85rem;">Ultimi video riprodotti:</div>
-        <button id="clearHistoryBtn" class="btn ghost small-btn" title="Cancella tutta la cronologia" style="display: none;">Svuota</button>
+    <div class="tabs" role="tablist" aria-label="Le tue liste">
+      <button class="tab-btn active" data-tab="history" role="tab" aria-selected="true">Cronologia</button>
+      <button class="tab-btn" data-tab="fav" role="tab" aria-selected="false">⭐ Preferiti</button>
+      <button class="tab-btn" data-tab="queue" role="tab" aria-selected="false">🕐 Dopo</button>
+      <button class="tab-btn" data-tab="suggest" role="tab" aria-selected="false">Prova con</button>
+    </div>
+
+    <div class="tab-panels">
+      <div class="tab-panel active" data-panel="history">
+        <div class="history-header">
+          <div class="muted" style="font-size: 0.85rem;">Ultimi video riprodotti:</div>
+          <button id="clearHistoryBtn" class="btn ghost small-btn" title="Cancella tutta la cronologia" style="display: none;">Svuota</button>
+        </div>
+        <ul id="historyList" class="history-list"></ul>
       </div>
-      <ul id="historyList" class="history-list"></ul>
-    </div>
 
-    <div class="history-container">
-      <div class="history-header">
-        <div class="muted" style="font-size: 0.85rem;">⭐ Preferiti:</div>
-        <button id="clearFavBtn" class="btn ghost small-btn" title="Cancella tutti i preferiti" style="display: none;">Svuota</button>
+      <div class="tab-panel" data-panel="fav">
+        <div class="history-header">
+          <div class="muted" style="font-size: 0.85rem;">⭐ Preferiti:</div>
+          <button id="clearFavBtn" class="btn ghost small-btn" title="Cancella tutti i preferiti" style="display: none;">Svuota</button>
+        </div>
+        <ul id="favList" class="history-list"></ul>
       </div>
-      <ul id="favList" class="history-list"></ul>
-    </div>
 
-    <div class="history-container">
-      <div class="history-header">
-        <div class="muted" style="font-size: 0.85rem;">🕐 Guarda dopo:</div>
-        <button id="playQueueBtn" class="btn ghost small-btn" title="Riproduci la coda dall'inizio" style="display: none;">▶ Riproduci coda</button>
+      <div class="tab-panel" data-panel="queue">
+        <div class="history-header">
+          <div class="muted" style="font-size: 0.85rem;">🕐 Guarda dopo:</div>
+          <button id="playQueueBtn" class="btn ghost small-btn" title="Riproduci la coda dall'inizio" style="display: none;">▶ Riproduci coda</button>
+        </div>
+        <ul id="queueList" class="history-list"></ul>
       </div>
-      <ul id="queueList" class="history-list"></ul>
+
+      <div class="tab-panel" data-panel="suggest">
+        <div class="muted" style="font-size: 0.85rem; margin-bottom: 8px;">Prova con:</div>
+        <ul id="suggestList" class="suggest-list"></ul>
+      </div>
     </div>
 
-    <div class="suggest-container">
-      <div class="muted" style="font-size: 0.85rem; margin-bottom: 8px;">Prova con:</div>
-      <ul id="suggestList" class="suggest-list"></ul>
-    </div>
-
-    <div class="welcome">
-      Benvenuto su <strong>Metube</strong>! Usa i controlli sotto il player per scorrere i brani delle playlist e dei Mix musicali.
-    </div>
+    <div class="welcome">Incolla un link YouTube e premi Carica.</div>
   </section>
 
   <section class="preview" aria-live="polite" aria-atomic="true">
