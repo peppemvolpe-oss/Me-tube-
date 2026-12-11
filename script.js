@@ -95,7 +95,7 @@ document.querySelectorAll('.tab-btn').forEach(function (btn) {
 function updateInstallBtn() {
   if (!installBtn) return;
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  var show = !!(deferredInstallPrompt && !standalone);
+  var show = !standalone;
   installBtn.style.display = show ? 'inline-flex' : 'none';
   var card = document.getElementById('storeCard');
   if (card) card.style.display = show ? 'flex' : 'none';
@@ -111,7 +111,7 @@ window.addEventListener('appinstalled', function () {
   showToast('MeTube installata');
 });
 if (installBtn) installBtn.addEventListener('click', async function () {
-  if (!deferredInstallPrompt) { showToast('Apri il menu del browser e scegli Installa app'); return; }
+  if (!deferredInstallPrompt) { showToast('Dal menu del browser scegli Installa app o Aggiungi a schermata Home'); return; }
   deferredInstallPrompt.prompt();
   await deferredInstallPrompt.userChoice;
   deferredInstallPrompt = null;

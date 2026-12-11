@@ -16,17 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,
-  <svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'>
-  <defs>
-  <linearGradient id='grad' x1='0%' y1='0%' x2='100%' y2='100%'>
-  <stop offset='0%' stop-color='%237c3aed'/>
-  <stop offset='100%' stop-color='%23436dff'/>
-  </linearGradient>
-  </defs>
-  <rect width='100%' height='100%' rx='48' fill='url(%23grad)'/>
-  <text x='50%' y='58%' font-size='120' text-anchor='middle' fill='white' font-family='Inter'>Mē</text>
-  </svg>">
+  <link rel="icon" type="image/png" href="icon-192.png">
 </head>
 <body>
 <main class="wrap" role="main" aria-labelledby="main-title">
@@ -34,7 +24,7 @@
   <section class="controls" aria-labelledby="controls-title">
     <header>
       <div style="display: flex; gap: 16px; align-items: center; flex: 1;">
-        <div class="logo" aria-hidden="true">Mē</div>
+        <img class="logo" src="icon-192.png" alt="" aria-hidden="true">
         <div>
           <h1 id="main-title">Metube</h1>
           <p class="lead">Niente distrazioni, solo i tuoi video.</p>
@@ -50,7 +40,7 @@
         <span class="store-dev">Peppe Volpe</span>
         <span class="store-meta">App • Musica e video • Gratis</span>
       </div>
-      <button id="installBtn" class="btn primary" title="Installa MeTube come app">Installa</button>
+      <button id="installBtn" class="btn primary install-btn" title="Installa MeTube come app"><img src="icon-192.png" alt="" width="28" height="28"> Installa</button>
     </div>
 
     <label for="youtubeUrl" class="sr-only">Link YouTube</label>
